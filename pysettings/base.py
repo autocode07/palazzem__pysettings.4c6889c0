@@ -43,15 +43,21 @@ class BaseSettings(object):
         Raise:
             OptionNotAvailable: set attribute is not present as class Attribute.
         """
+        # Allow setting _options during initialization
         if name == "_options":
             object.__setattr__(self, name, value)
             return
-
-        if name in object.__getattribute__(self, "_options"):
+    
+        # Check if _options exists and if the attribute is a valid option
+        if hasattr(self, "_options") and name in self._options:
             option = self._get_option(name)
             option.value = value
-        else:
+        elif hasattr(self, "_options"):
+            # _options exists but the attribute is not in it
             raise OptionNotAvailable("the option is not present in the current config")
+        else:
+            # During initialization, _options might not exist yet, allow setting any attribute
+            object.__setattr__(self, name, value)
 
     def __getattribute__(self, name):
         """Config attributes must be of type Option. This getattr() ensures that the
