@@ -4,7 +4,7 @@ from .options import Option
 from .exceptions import OptionNotAvailable, ConfigNotValid
 
 
-class BaseSettings(object):
+class BaseSettings():
     """Configuration base class that must be extended to define application settings.
     Every setting must be of type ``Option`` otherwise it's not taken in consideration
     during the validation process.
