@@ -9,19 +9,10 @@ class Option(object):
         """Initialize the option field with permissive defaults.
         By default the field is not required and None value is permitted.
         """
-        self.value = default if default else None
         self.default = default
-
-        if validators is not None:
-            self.validators = list(validators)
-        else:
-            self.validators = []
-
-        # Some validators are available via kwarg because they're common
-        # and generic enough. If a validator is too specific, it must
-        # be added in the ``validators`` module.
-        if allow_null is False:
-            self.validators.append(v.not_null)
+        self.allow_null = allow_null
+        self.validators = validators if validators is not None else []
+        self.value = default
 
     def _validate(self):
         """Validate this Option based on attributes and validators.
