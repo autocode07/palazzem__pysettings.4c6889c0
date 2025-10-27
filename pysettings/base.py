@@ -63,11 +63,19 @@ class BaseSettings(object):
             The Option value if the attribute is in the options list. Otherwise
             ``object.__getattribute__()`` is called.
         """
-        if name in object.__getattribute__(self, "_options"):
-            option = self._get_option(name)
-            return option.value
-        else:
-            return object.__getattribute__(self, name)
+        # First, we need to get the _options list using object.__getattribute__
+        # to avoid infinite recursion
+        try:
+            options = object.__getattribute__(self, "_options")
+            if name in options:
+                option = self._get_option(name)
+                return option.value
+        except AttributeError:
+            # _options doesn't exist yet (probably during __init__)
+            pass
+    
+        # For all other attributes, use the default behavior
+        return object.__getattribute__(self, name)
 
     def __getattr__(self, name):
         """``__getattr__`` is called whenever the ``__getattribute__()`` didn't
