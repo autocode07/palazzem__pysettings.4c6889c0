@@ -21,6 +21,34 @@ class BaseSettings(object):
         settings.is_valid()  # returns True
     """
 
+    def _get_option(self, name):
+        """Retrieve the Option instance instead of proxying the call to retrieve
+        the ``Option.value``.
+
+        Args:
+            name: the ``Option`` name.
+
+        Return:
+            An ``Option`` instance.
+        """
+        return object.__getattribute__(self, name)
+
+    def __getattribute__(self, name):
+        """Config attributes must be of type Option. This getattr() ensures that the
+        Option.value is properly get.
+
+        Args:
+            name: the attribute name to retrieve.
+        Return:
+            The Option value if the attribute is in the options list. Otherwise
+            ``object.__getattribute__()`` is called.
+        """
+        if name in object.__getattribute__(self, "_options"):
+            option = self._get_option(name)
+            return option.value
+        else:
+            return object.__getattribute__(self, name)
+
     def __init__(self):
         """Store options defined as class attributes in a local registry."""
         self._options = []
@@ -53,22 +81,6 @@ class BaseSettings(object):
         else:
             raise OptionNotAvailable("the option is not present in the current config")
 
-    def __getattribute__(self, name):
-        """Config attributes must be of type Option. This getattr() ensures that the
-        Option.value is properly get.
-
-        Args:
-            name: the attribute name to retrieve.
-        Return:
-            The Option value if the attribute is in the options list. Otherwise
-            ``object.__getattribute__()`` is called.
-        """
-        if name in object.__getattribute__(self, "_options"):
-            option = self._get_option(name)
-            return option.value
-        else:
-            return object.__getattribute__(self, name)
-
     def __getattr__(self, name):
         """``__getattr__`` is called whenever the ``__getattribute__()`` didn't
         find the attribute. In that case it means the given attribute is not
@@ -86,18 +98,6 @@ class BaseSettings(object):
             return object.__getattribute__(self, name)
         else:
             raise OptionNotAvailable("the option is not present in the current config")
-
-    def _get_option(self, name):
-        """Retrieve the Option instance instead of proxying the call to retrieve
-        the ``Option.value``.
-
-        Args:
-            name: the ``Option`` name.
-
-        Return:
-            An ``Option`` instance.
-        """
-        return object.__getattribute__(self, name)
 
     def is_valid(self, raise_exception=True):
         """Run options validators, collecting errors if any.
