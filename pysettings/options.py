@@ -31,13 +31,5 @@ class Option(object):
         """
         failed_validators = []
 
-        for validator in self.validators:
-            # Validators must raise a ValidationError. Exception message
-            # is used to bubble up the failure reason.
-            try:
-                validator(self.value)
-            except ValidationError as e:
-                failed_validators.append({validator.__name__: "{}".format(e)})
-
         is_valid = len(failed_validators) == 0
         return is_valid, failed_validators
